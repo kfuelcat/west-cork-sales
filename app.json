@@ -6,7 +6,9 @@
     "icon": "./icon.png",
     "ios": {
       "bundleIdentifier": "com.westcorksales.app",
-      "supportsTablet": true
+      "supportsTablet": true,
+      "icon": "./icon-ios.png",
+      "buildNumber": "2"
     },
     "android": {
       "package": "com.westcorksales.app"
