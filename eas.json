@@ -1,0 +1,9 @@
+{
+  "cli": { "appVersionSource": "remote" },
+  "build": {
+    "store-test": { "distribution": "store", "autoIncrement": true }
+  },
+  "submit": {
+    "store-test": { "android": { "track": "internal", "releaseStatus": "draft" } }
+  }
+}

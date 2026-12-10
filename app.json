@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "West Cork Sales",
+    "slug": "west-cork-sales",
+    "version": "1.0.0",
+    "icon": "./icon.png",
+    "ios": {
+      "bundleIdentifier": "com.westcorksales.app",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.westcorksales.app"
+    },
+    "owner": "kfuelcats-team",
+    "extra": {
+      "eas": {
+        "projectId": "384f2377-3591-4dff-bbbd-74489fd975bc"
+      }
+    }
+  }
+}

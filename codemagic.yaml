@@ -1,0 +1,64 @@
+workflows:
+  android-internal:
+    name: Android internal testing
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    environment:
+      node: 22
+      java: 17
+      android_signing:
+        - west_cork_sales_upload
+    scripts:
+      - name: Install dependencies
+        script: npm ci
+      - name: Generate the Android project
+        script: npx expo prebuild --platform android --no-install
+      - name: Build and verify the signed Android bundle
+        script: |
+          set -eu
+          cd android
+          python3 - <<'PYTHON'
+          from pathlib import Path
+          path = Path("app/build.gradle")
+          text = path.read_text()
+          debug_line = "signingConfig signingConfigs.debug"
+          # The Expo template has one debug signing line for each of the debug and release build types.
+          if text.count(debug_line) != 2:
+              raise SystemExit("Unexpected Expo Gradle template; check release signing setup.")
+          before, after = text.rsplit(debug_line, 1)
+          path.write_text(before + after)
+          PYTHON
+          ./gradlew :app:bundleRelease
+          bundle=app/build/outputs/bundle/release/app-release.aab
+          jarsigner -keystore "$CM_KEYSTORE_PATH" -storepass:env CM_KEYSTORE_PASSWORD -keypass:env CM_KEY_PASSWORD "$bundle" "$CM_KEY_ALIAS"
+          jarsigner -verify -verbose -certs "$bundle"
+    artifacts:
+      - android/app/build/outputs/bundle/release/*.aab
+  ios-testflight:
+    name: iOS TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      node: 22
+      xcode: latest
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.westcorksales.app
+    scripts:
+      - name: Install dependencies
+        script: npm ci
+      - name: Generate the iOS project and install pods
+        script: |
+          set -eu
+          npx expo prebuild --platform ios --no-install
+          cd ios
+          pod install
+      - name: Apply signing profiles and build the IPA
+        script: |
+          set -eu
+          xcode-project use-profiles
+          workspace="$(find ios -maxdepth 1 -name '*.xcworkspace' -print -quit)"
+          test -n "$workspace"
+          xcode-project build-ipa --workspace "$workspace" --scheme "$(basename "$workspace" .xcworkspace)"
+    artifacts:
+      - build/ios/ipa/*.ipa
