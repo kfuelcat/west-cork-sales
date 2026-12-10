@@ -1,0 +1,40 @@
+name: Capture iOS store screenshots
+on:
+  push:
+    branches: [ios-build-3-store-screenshots]
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx expo prebuild --platform ios --no-install && cd ios && pod install
+      - name: Build simulator app
+        run: |
+          workspace=$(find ios -name '*.xcworkspace' -maxdepth 2 | head -1)
+          scheme=$(basename "$workspace" .xcworkspace)
+          xcodebuild -workspace "$workspace" -scheme "$scheme" -configuration Release -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build > /tmp/ios-build.log || { tail -100 /tmp/ios-build.log; exit 1; }
+      - name: Capture catalogue
+        run: |
+          mkdir -p screenshots
+          app=$(find build/Build/Products/Release-iphonesimulator -maxdepth 1 -name '*.app' | head -1)
+          for kind in iphone ipad; do
+            xcrun simctl list devices available -j > /tmp/devices.json
+            udid=$(python3 -c 'import json,sys; devices=json.load(open("/tmp/devices.json"))["devices"]; names=["iPhone 17","iPhone 16 Pro","iPhone 16","iPhone 15 Pro"] if sys.argv[1]=="iphone" else ["iPad Pro 13-inch"]; print(next(d["udid"] for n in names for rt,ds in sorted(devices.items(), reverse=True) if ".iOS-" in rt for d in ds if d["name"]==n or (sys.argv[1]=="ipad" and d["name"].startswith(n))))' "$kind")
+            xcrun simctl bootstatus "$udid" -b
+            xcrun simctl install "$udid" "$app"
+            xcrun simctl launch "$udid" com.westcorksales.app
+            sleep 30
+            xcrun simctl io "$udid" screenshot "screenshots/$kind.png"
+            xcrun simctl shutdown "$udid"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: store-screenshots
+          path: screenshots/
