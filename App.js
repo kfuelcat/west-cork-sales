@@ -170,17 +170,19 @@ function Catalogue() {
           </View> : null}
       />
       <Modal visible={Boolean(detail)} animationType="slide" onRequestClose={() => setDetail(null)}>
-        {detail && <SafeAreaView style={styles.screen}>
-          <ScrollView contentContainerStyle={styles.content}>
-            <Button secondary onPress={() => setDetail(null)}>Back to listings</Button>
-            <Text accessibilityRole="header" style={styles.heading}>{detail.title}</Text>
-            <Text style={styles.price}>{detail.price}</Text>
-            <Text style={styles.eyebrow}>{detail.status}{detail.condition ? ' · ' + detail.condition : ''}</Text>
-            {detail.photos.map(uri => <Image key={uri} source={{ uri }} style={styles.detailPhoto} resizeMode="contain" />)}
-            {!!detail.description && <Text style={styles.copy}>{detail.description}</Text>}
-            <Button onPress={() => openSite(detail.url)}>View listing and enquire</Button>
-          </ScrollView>
-        </SafeAreaView>}
+        {detail && <SafeAreaProvider>
+          <SafeAreaView style={styles.screen}>
+            <ScrollView contentContainerStyle={styles.content}>
+              <Button secondary onPress={() => setDetail(null)}>Back to listings</Button>
+              <Text accessibilityRole="header" style={styles.heading}>{detail.title}</Text>
+              <Text style={styles.price}>{detail.price}</Text>
+              <Text style={styles.eyebrow}>{detail.status}{detail.condition ? ' · ' + detail.condition : ''}</Text>
+              {detail.photos.map(uri => <Image key={uri} source={{ uri }} style={styles.detailPhoto} resizeMode="contain" />)}
+              {!!detail.description && <Text style={styles.copy}>{detail.description}</Text>}
+              <Button onPress={() => openSite(detail.url)}>View listing and enquire</Button>
+            </ScrollView>
+          </SafeAreaView>
+        </SafeAreaProvider>}
       </Modal>
     </SafeAreaView>
   );
