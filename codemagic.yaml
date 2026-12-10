@@ -42,7 +42,7 @@ workflows:
     max_build_duration: 60
     environment:
       node: 22
-      xcode: latest
+      xcode: 26.4
       ios_signing:
         distribution_type: app_store
         bundle_identifier: com.westcorksales.app
@@ -61,9 +61,10 @@ workflows:
           xcode-project use-profiles
           workspace="$(find ios -maxdepth 1 -name '*.xcworkspace' -print -quit)"
           test -n "$workspace"
-          xcode-project build-ipa --workspace "$workspace" --scheme "$(basename "$workspace" .xcworkspace)"
+          xcode-project build-ipa --verbose --workspace "$workspace" --scheme "$(basename "$workspace" .xcworkspace)"
     artifacts:
       - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
     publishing:
       app_store_connect:
         auth: integration
