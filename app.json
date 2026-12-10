@@ -12,7 +12,8 @@
     },
     "android": {
       "package": "com.westcorksales.app",
-      "versionCode": 3
+      "versionCode": 4,
+      "icon": "./icon-ios.png"
     },
     "owner": "kfuelcats-team",
     "extra": {
