@@ -13,13 +13,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Select latest installed Xcode
+        run: |
+          xcode=$(find /Applications -maxdepth 1 -name 'Xcode_*.app' | sort -V | tail -1)
+          if [ -n "$xcode" ]; then sudo xcode-select --switch "$xcode/Contents/Developer"; fi
+          xcodebuild -version
       - run: npm ci
       - run: npx expo prebuild --platform ios --no-install && cd ios && pod install
       - name: Build simulator app
         run: |
           workspace=$(find ios -maxdepth 1 -name '*.xcworkspace' -print -quit)
           scheme=$(basename "$workspace" .xcworkspace)
-          xcodebuild -workspace "$workspace" -scheme "$scheme" -configuration Release -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build > /tmp/ios-build.log || { tail -100 /tmp/ios-build.log; exit 1; }
+          xcodebuild -workspace "$workspace" -scheme "$scheme" -configuration Release -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO ARCHS="$(uname -m)" ONLY_ACTIVE_ARCH=YES build > /tmp/ios-build.log 2>&1 || { grep -n -E 'error:|fatal error:' /tmp/ios-build.log | tail -60; tail -30 /tmp/ios-build.log; exit 1; }
       - name: Capture catalogue
         run: |
           mkdir -p screenshots
