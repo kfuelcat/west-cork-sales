@@ -110,9 +110,14 @@ function Catalogue() {
     <SafeAreaView style={styles.screen}>
       <View style={styles.header}>
         <Text accessibilityRole="header" style={styles.brand}>West Cork Sales</Text>
-        <Pressable accessibilityRole="link" onPress={() => openSite(SITE + '/?sales_owner=1')} style={styles.employee}>
-          <Text style={styles.employeeText}>Employee sign-in</Text>
-        </Pressable>
+        <View style={styles.accountLinks}>
+          <Pressable accessibilityRole="link" onPress={() => openSite('/?sales_owner=1')} style={styles.accountLink}>
+            <Text style={styles.accountLinkText}>Staff Login</Text>
+          </Pressable>
+          <Pressable accessibilityRole="link" onPress={() => openSite('/wp-login.php?redirect_to=' + encodeURIComponent(SITE + '/?sell=1'))} style={styles.accountLink}>
+            <Text style={styles.accountLinkText}>Seller Login</Text>
+          </Pressable>
+        </View>
       </View>
       <FlatList data={visible} keyExtractor={item => String(item.id)} contentContainerStyle={styles.content}
         refreshing={!savedOnly && busy && ready && page <= 1} onRefresh={() => load(1, filter)}
@@ -196,8 +201,9 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#f6f5ef' },
   header: { backgroundColor: green, paddingHorizontal: 18, paddingVertical: 6, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', columnGap: 12 },
   brand: { color: '#fff', fontSize: 20, fontWeight: '800' },
-  employee: { minHeight: 44, justifyContent: 'center' },
-  employeeText: { color: '#fff', textDecorationLine: 'underline', fontSize: 15 },
+  accountLinks: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 16 },
+  accountLink: { minHeight: 44, justifyContent: 'center' },
+  accountLinkText: { color: '#fff', textDecorationLine: 'underline', fontSize: 15 },
   content: { padding: 18, gap: 16, width: '100%', maxWidth: 720, alignSelf: 'center' },
   stack: { gap: 12 },
   hero: { backgroundColor: '#dce7dc', borderRadius: 16, padding: 18, gap: 5 },

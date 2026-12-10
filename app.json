@@ -8,10 +8,11 @@
       "bundleIdentifier": "com.westcorksales.app",
       "supportsTablet": true,
       "icon": "./icon-ios.png",
-      "buildNumber": "2"
+      "buildNumber": "3"
     },
     "android": {
-      "package": "com.westcorksales.app"
+      "package": "com.westcorksales.app",
+      "versionCode": 3
     },
     "owner": "kfuelcats-team",
     "extra": {
