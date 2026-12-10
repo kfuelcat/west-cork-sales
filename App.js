@@ -155,7 +155,7 @@ function Catalogue() {
         renderItem={({ item }) => (
           <View style={styles.card}>
             <Pressable accessibilityRole="button" onPress={() => setDetail(item)}>
-              {!!item.photos[0] && <Image source={{ uri: item.photos[0] }} style={styles.photo} resizeMode="contain" />}
+              {!!item.photos[0] && <Image source={{ uri: item.photos[0] }} style={styles.photo} resizeMode="cover" />}
               <View style={styles.cardBody}>
                 <Text style={styles.eyebrow}>{item.status}</Text>
                 <Text style={styles.title}>{item.title}</Text>
@@ -220,8 +220,8 @@ const styles = StyleSheet.create({
   card: { backgroundColor: '#fff', borderRadius: 12, overflow: 'hidden', borderColor: '#cdd5cc', borderWidth: 1 },
   cardBody: { padding: 14, gap: 4 },
   cardAction: { paddingHorizontal: 14, paddingBottom: 14, alignItems: 'flex-start' },
-  photo: { width: '100%', aspectRatio: 1.65, backgroundColor: '#edf0e9' },
-  detailPhoto: { width: '100%', aspectRatio: 1.25, borderRadius: 8, backgroundColor: '#edf0e9' },
+  photo: { width: '100%', aspectRatio: 4 / 3, backgroundColor: '#edf0e9' },
+  detailPhoto: { width: '100%', aspectRatio: 4 / 3, borderRadius: 8, backgroundColor: '#edf0e9' },
   title: { color: '#203830', fontSize: 20, fontWeight: '700' },
   price: { color: '#203830', fontSize: 21, fontWeight: '800' },
 });
