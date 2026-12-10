@@ -32,7 +32,11 @@ jobs:
           export PATH="$tools_bin:$sdk_root/platform-tools:$sdk_root/emulator:$PATH"
           printf '%s\n' "$sdk_root/platform-tools" >> "$GITHUB_PATH"
           sdkmanager 'emulator' 'platform-tools' 'system-images;android-35;google_apis;x86_64'
+          export ANDROID_USER_HOME="$RUNNER_TEMP/android-user"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
           echo no | avdmanager create avd --name store-phone --package 'system-images;android-35;google_apis;x86_64' --device pixel_6
+          test -f "$ANDROID_AVD_HOME/store-phone.ini"
           emulator -avd store-phone -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect > /tmp/emulator.log 2>&1 &
           timeout 240 adb wait-for-device || { cat /tmp/emulator.log; exit 1; }
           timeout 240 bash -c 'until adb shell getprop sys.boot_completed | grep -q 1; do sleep 3; done' || { cat /tmp/emulator.log; exit 1; }
