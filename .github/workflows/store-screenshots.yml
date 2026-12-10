@@ -17,7 +17,7 @@ jobs:
       - run: npx expo prebuild --platform ios --no-install && cd ios && pod install
       - name: Build simulator app
         run: |
-          workspace=$(find ios -name '*.xcworkspace' -maxdepth 2 | head -1)
+          workspace=$(find ios -maxdepth 1 -name '*.xcworkspace' -print -quit)
           scheme=$(basename "$workspace" .xcworkspace)
           xcodebuild -workspace "$workspace" -scheme "$scheme" -configuration Release -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build > /tmp/ios-build.log || { tail -100 /tmp/ios-build.log; exit 1; }
       - name: Capture catalogue
