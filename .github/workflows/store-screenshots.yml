@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ccfbab91
+          ref: ccfbab9132d8b1d9642f49162f31f58e5fdf59a2
       - uses: actions/setup-node@v4
         with:
           node-version: 22
