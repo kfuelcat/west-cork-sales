@@ -12,7 +12,7 @@
     },
     "android": {
       "package": "com.westcorksales.app",
-      "versionCode": 5,
+      "versionCode": 6,
       "icon": "./icon-ios.png",
       "adaptiveIcon": {
         "foregroundImage": "./icon-android-foreground.png",
