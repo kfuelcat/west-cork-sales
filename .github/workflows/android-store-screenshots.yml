@@ -34,9 +34,14 @@ jobs:
           export PATH="$tools_bin:$sdk_root/platform-tools:$sdk_root/emulator:$PATH"
           printf '%s\n' "$sdk_root/platform-tools" >> "$GITHUB_PATH"
           sdkmanager 'emulator' 'platform-tools' 'system-images;android-35;google_apis;x86_64'
-          unset ANDROID_AVD_HOME ANDROID_USER_HOME ANDROID_SDK_HOME
-          echo no | avdmanager create avd --name store-phone --package 'system-images;android-35;google_apis;x86_64' --device pixel_6
-          test -f "$HOME/.android/avd/store-phone.ini"
+          avd_root="$RUNNER_TEMP/store-android/avd"
+          avd_dir="$avd_root/store-phone.avd"
+          mkdir -p "$avd_root" "$HOME/.android/avd"
+          export ANDROID_AVD_HOME="$avd_root"
+          export ANDROID_USER_HOME="$RUNNER_TEMP/store-android"
+          printf 'no\n' | avdmanager create avd --force --name store-phone --package 'system-images;android-35;google_apis;x86_64' --device pixel_6 --path "$avd_dir"
+          test -s "$avd_dir/config.ini"
+          printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-35\n' "$avd_dir" | tee "$avd_root/store-phone.ini" "$HOME/.android/avd/store-phone.ini"
           "$sdk_root/emulator/emulator" -list-avds | grep -Fx store-phone
           "$sdk_root/emulator/emulator" -avd store-phone -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect > /tmp/emulator.log 2>&1 &
           timeout 240 adb wait-for-device || { cat /tmp/emulator.log; exit 1; }
